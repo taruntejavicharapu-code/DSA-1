@@ -1,307 +1,138 @@
-import java.util.Scanner;
-import java.util.Arrays;
-import java.util.Comparator;
+import java.util.*;
 
-// CO3: USER-DEFINED CLASS
 class Song {
 
-    String title;
-    String artist;
-    String genre;
-    String mood;
+    String title, mood, genre;
     int duration;
 
-    // CO3: CONSTRUCTOR
-    Song(String title, String artist, String genre,
-         String mood, int duration) {
-
-        this.title = title;
-        this.artist = artist;
-        this.genre = genre;
-        this.mood = mood;
-        this.duration = duration;
+    // CO3: Constructor
+    Song(String t, String m, String g, int d) {
+        title = t;
+        mood = m;
+        genre = g;
+        duration = d;
     }
 }
 
-// MAIN PROJECT
 public class MusicPlaylistEngine {
 
     static Scanner sc = new Scanner(System.in);
 
-    // CO3: ARRAY OF SONG OBJECTS
+    // CO3: Array of Objects
     static Song[] songs = {
-
-        new Song("Perfect", "Ed Sheeran",
-                 "Pop", "Romantic", 4),
-
-        new Song("Believer", "Imagine Dragons",
-                 "Rock", "Energetic", 3),
-
-        new Song("Night Changes", "One Direction",
-                 "Pop", "Sad", 4),
-
-        new Song("Weightless", "Marconi Union",
-                 "Classical", "Calm", 8),
-
-        new Song("Levitating", "Dua Lipa",
-                 "Pop", "Happy", 3),
-
-        new Song("Counting Stars", "OneRepublic",
-                 "Pop", "Energetic", 4),
-
-        new Song("Someone Like You", "Adele",
-                 "Pop", "Sad", 5),
-
-        new Song("Thunder", "Imagine Dragons",
-                 "Rock", "Energetic", 3),
-
-        new Song("River Flows in You", "Yiruma",
-                 "Classical", "Calm", 3),
-
-        new Song("Until I Found You", "Stephen Sanchez",
-                 "Pop", "Romantic", 3),
-
-        new Song("Lovely", "Billie Eilish",
-                 "Pop", "Sad", 3),
-
-        new Song("Sunflower", "Post Malone",
-                 "Hip-Hop", "Happy", 3)
+        new Song("Perfect", "Romantic", "Pop", 4),
+        new Song("Believer", "Energetic", "Rock", 3),
+        new Song("Lovely", "Sad", "Pop", 3),
+        new Song("Sunflower", "Happy", "Hip-Hop", 3)
     };
 
-    // CO4: SORTED ARRAY FOR BINARY SEARCH
-    static Song[] sortedSongs = songs.clone();
-
-    static {
-        Arrays.sort(sortedSongs,
-            Comparator.comparing(
-                (Song song) -> song.title,
-                String.CASE_INSENSITIVE_ORDER
-            )
-        );
-    }
-
-    // MAIN METHOD
     public static void main(String[] args) {
 
-        System.out.println("================================");
-        System.out.println("     MUSIC PLAYLIST ENGINE");
-        System.out.println("================================");
+        System.out.println("1. View Songs");
+        System.out.println("2. Generate Playlist");
+        System.out.println("3. Search Song");
+        System.out.print("Enter choice: ");
 
-        while (true) {
+        int choice = sc.nextInt();
+        sc.nextLine();
 
-            System.out.println("\n1. View All Songs");
-            System.out.println("2. Generate Playlist");
-            System.out.println("3. Search Song (Binary Search)");
-            System.out.println("4. Exit");
+        if (choice == 1)
+            viewSongs();
 
-            System.out.print("\nEnter your choice: ");
+        else if (choice == 2)
+            generatePlaylist();
 
-            int choice = sc.nextInt();
-            sc.nextLine();
-
-            switch (choice) {
-
-                case 1:
-                    viewSongs();
-                    break;
-
-                case 2:
-                    generatePlaylist();
-                    break;
-
-                case 3:
-                    searchSongByTitle();
-                    break;
-
-                case 4:
-                    System.out.println(
-                        "Thank you for using Music Playlist Engine!"
-                    );
-                    sc.close();
-                    return;
-
-                default:
-                    System.out.println("Invalid choice!");
-            }
-        }
+        else if (choice == 3)
+            searchSong();
     }
 
-    // DISPLAY ALL SONGS
+    // CO1: Display songs
     static void viewSongs() {
 
-        System.out.println("\nAVAILABLE SONGS:");
-
-        for (int i = 0; i < songs.length; i++) {
-
-            System.out.println(
-                (i + 1) + ". " + songs[i].title
-                + " - " + songs[i].artist
-                + " | " + songs[i].genre
-                + " | " + songs[i].mood
-            );
-        }
+        for (Song s : songs)
+            System.out.println(s.title);
     }
 
-    // CO1 + CO3: SONG FILTERING
+    // CO1: Linear Search and Filtering
     static void generatePlaylist() {
 
-        System.out.println("\nSelect Your Mood:");
-        System.out.println(
-            "Happy / Sad / Calm / Energetic / Romantic / Any"
-        );
-
         System.out.print("Enter mood: ");
-        String selectedMood = sc.nextLine();
+        String mood = sc.nextLine();
 
-        System.out.println("\nSelect Your Genre:");
-        System.out.println(
-            "Pop / Rock / Classical / Hip-Hop / Any"
-        );
-
-        System.out.print("Enter genre: ");
-        String selectedGenre = sc.nextLine();
-
-        // CO3: ARRAY TO STORE MATCHING SONGS
         Song[] playlist = new Song[songs.length];
-
         int count = 0;
 
-        // CO1: LINEAR SEARCH
         for (int i = 0; i < songs.length; i++) {
 
-            boolean moodMatch =
-                selectedMood.equalsIgnoreCase("Any")
-                || songs[i].mood.equalsIgnoreCase(selectedMood);
-
-            boolean genreMatch =
-                selectedGenre.equalsIgnoreCase("Any")
-                || songs[i].genre.equalsIgnoreCase(selectedGenre);
-
-            if (moodMatch && genreMatch) {
-
-                playlist[count] = songs[i];
-                count++;
-            }
+            if (songs[i].mood.equalsIgnoreCase(mood))
+                playlist[count++] = songs[i];
         }
 
-        System.out.println("\nYOUR PERSONALIZED PLAYLIST");
+        System.out.println("Your Playlist:");
 
-        if (count == 0) {
-
-            System.out.println("No matching songs found.");
-            return;
-        }
-
-        // CO2: RECURSION
+        // CO2: Recursion
         displayPlaylist(playlist, count, 0);
 
-        // CO3: PREFIX SUM
+        // CO3: Prefix Sum
         calculateDuration(playlist, count);
     }
 
-    // CO2: RECURSIVE FUNCTION
-    static void displayPlaylist(
-        Song[] playlist, int count, int index) {
+    // CO2: Recursive Method
+    static void displayPlaylist(Song[] p, int count, int i) {
 
-        // BASE CASE
-        if (index == count) {
+        if (i == count)
             return;
-        }
 
-        System.out.println(
-            (index + 1) + ". "
-            + playlist[index].title
-            + " - " + playlist[index].artist
-            + " (" + playlist[index].duration + " min)"
-        );
+        System.out.println(p[i].title);
 
-        // RECURSIVE CASE
-        displayPlaylist(playlist, count, index + 1);
+        displayPlaylist(p, count, i + 1);
     }
 
-    // CO3: PREFIX SUM
-    static void calculateDuration(
-        Song[] playlist, int count) {
+    // CO3: Prefix Sum
+    static void calculateDuration(Song[] p, int count) {
 
         int[] prefix = new int[count + 1];
 
-        prefix[0] = 0;
-
-        for (int i = 0; i < count; i++) {
-
-            prefix[i + 1] =
-                prefix[i] + playlist[i].duration;
-        }
-
-        System.out.println("\nPLAYLIST DURATION:");
-
-        for (int i = 1; i <= count; i++) {
-
-            System.out.println(
-                "After song " + i + ": "
-                + prefix[i] + " minutes"
-            );
-        }
+        for (int i = 0; i < count; i++)
+            prefix[i + 1] = prefix[i] + p[i].duration;
 
         System.out.println(
-            "\nTotal Listening Time: "
-            + prefix[count] + " minutes"
+            "Total Duration: " + prefix[count] + " minutes"
         );
     }
 
-    // CO4: BINARY SEARCH
-    static void searchSongByTitle() {
+    // CO4: Binary Search
+    static void searchSong() {
 
-        System.out.print("\nEnter song title to search: ");
+        Song[] sorted = songs.clone();
+
+        Arrays.sort(sorted,
+            Comparator.comparing(s -> s.title.toLowerCase())
+        );
+
+        System.out.print("Enter song title: ");
         String target = sc.nextLine();
 
-        int low = 0;
-        int high = sortedSongs.length - 1;
+        int low = 0, high = sorted.length - 1;
 
         while (low <= high) {
 
             int mid = low + (high - low) / 2;
 
-            int result = sortedSongs[mid].title
-                         .compareToIgnoreCase(target);
+            int result = sorted[mid].title.compareToIgnoreCase(target);
 
             if (result == 0) {
-
-                System.out.println("\nSONG FOUND!");
-
-                System.out.println(
-                    "Title: " + sortedSongs[mid].title
-                );
-
-                System.out.println(
-                    "Artist: " + sortedSongs[mid].artist
-                );
-
-                System.out.println(
-                    "Genre: " + sortedSongs[mid].genre
-                );
-
-                System.out.println(
-                    "Mood: " + sortedSongs[mid].mood
-                );
-
-                System.out.println(
-                    "Duration: " + sortedSongs[mid].duration
-                    + " minutes"
-                );
-
+                System.out.println("Song Found: " + sorted[mid].title);
                 return;
+            }
 
-            } else if (result < 0) {
-
+            else if (result < 0)
                 low = mid + 1;
 
-            } else {
-
+            else
                 high = mid - 1;
-            }
         }
 
-        System.out.println("Song not found!");
+        System.out.println("Song Not Found");
     }
 }
